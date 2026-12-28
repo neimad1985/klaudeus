@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: no-op
+        name: no-op
+        entry: "true"
+        language: system
+        pass_filenames: false
+        always_run: true

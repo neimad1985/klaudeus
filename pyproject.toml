@@ -1,0 +1,22 @@
+[project]
+name = "klaudeus"
+dynamic = ["version"]
+description = "The klaudeus suite: installs every package of the klaudeus framework to extend Claude Code in one go."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "neimad1985" }]
+requires-python = ">=3.11"
+dependencies = [
+    "klaudeus-core>=0.1.0",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0", "hatch-vcs==0.5.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
