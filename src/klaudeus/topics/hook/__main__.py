@@ -14,7 +14,7 @@ _PROTOCOL_VIOLATION_PROMPT = "protocol_violation.md"
 _TOPICS_FILEPATH_PLACEHOLDER = "{{ topics_filepath }}"
 
 
-def ensure_topics_file_exists_and_instruct_agent(event: HookEvent) -> JsonObject:
+def assign_topics_file_to_agent(event: HookEvent) -> JsonObject:
     topics_filepath = _topics_filepath(event)
     ensure_file_exists(topics_filepath)
     save_file_digest(topics_filepath)
@@ -44,8 +44,8 @@ def _prompt(prompt_filename: str, topics_filepath: Path) -> str:
 def main() -> None:
     dispatch_hook_event(
         {
-            HookEventName.SESSION_START: ensure_topics_file_exists_and_instruct_agent,
-            HookEventName.SUBAGENT_START: ensure_topics_file_exists_and_instruct_agent,
+            HookEventName.SESSION_START: assign_topics_file_to_agent,
+            HookEventName.SUBAGENT_START: assign_topics_file_to_agent,
             HookEventName.STOP: ensure_topics_file_was_updated,
             HookEventName.SUBAGENT_STOP: ensure_topics_file_was_updated,
         }
