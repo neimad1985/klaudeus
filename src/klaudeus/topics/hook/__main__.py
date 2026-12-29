@@ -16,26 +16,26 @@ _TOPICS_FILEPATH_PLACEHOLDER = "{{ topics_filepath }}"
 
 
 def assign_topics_file_to_agent(event: HookEvent) -> JsonObject:
-    filepath = _ensure_agent_dir_exists(event) / _TOPICS_FILENAME
-    filepath.touch()
-    save_file_state(filepath)
-    return additional_context(event, _prompt(_TOPICS_FILE_INSTRUCTION_PROMPT, filepath))
+    topics_filepath = _ensure_agent_dir_exists(event) / _TOPICS_FILENAME
+    topics_filepath.touch()
+    save_file_state(topics_filepath)
+    return additional_context(event, _prompt(_TOPICS_FILE_INSTRUCTION_PROMPT, topics_filepath))
 
 
 def ensure_topics_file_was_updated(event: HookEvent) -> JsonObject | None:
-    filepath = _ensure_agent_dir_exists(event) / _TOPICS_FILENAME
-    if not filepath.exists():
+    topics_filepath = _ensure_agent_dir_exists(event) / _TOPICS_FILENAME
+    if not topics_filepath.exists():
         sys.stderr.write(
             f"klaudeus-topics: no topics file assigned to {event.agent_type}/{event.agent_id} before {event.name},"
             " assigned now: plugin loaded during the session, or start hook not run\n"
         )
-        filepath.touch()
-        save_file_state(filepath)
-        return block(event, _prompt(_TOPICS_FILE_INSTRUCTION_PROMPT, filepath))
-    if event.stop_hook_active or file_has_changed(filepath):
-        save_file_state(filepath)
+        topics_filepath.touch()
+        save_file_state(topics_filepath)
+        return block(event, _prompt(_TOPICS_FILE_INSTRUCTION_PROMPT, topics_filepath))
+    if event.stop_hook_active or file_has_changed(topics_filepath):
+        save_file_state(topics_filepath)
         return None
-    return block(event, _prompt(_TOPICS_FILE_NOT_UPDATED_PROMPT, filepath))
+    return block(event, _prompt(_TOPICS_FILE_NOT_UPDATED_PROMPT, topics_filepath))
 
 
 def _ensure_agent_dir_exists(event: HookEvent) -> Path:
