@@ -6,7 +6,6 @@ from klaudeus.core.hook.event import HookEvent, HookEventName
 from klaudeus.core.hook.handler import dispatch_hook_event
 from klaudeus.core.hook.output import additional_context, block
 from klaudeus.core.json import JsonObject
-from klaudeus.core.workspace import ensure_agent_dir_exists
 
 _TOPICS_FILENAME = "topics.md"
 _PROMPTS_DIRPATH = Path(__file__).resolve().parent / "prompts"
@@ -15,15 +14,15 @@ _TOPICS_FILE_NOT_UPDATED_PROMPT = "topics_file_not_updated.md"
 _TOPICS_FILEPATH_PLACEHOLDER = "{{ topics_filepath }}"
 
 
-def assign_topics_file_to_agent(event: HookEvent) -> JsonObject:
-    topics_filepath = _ensure_agent_dir_exists(event) / _TOPICS_FILENAME
+def assign_topics_file_to_agent(event: HookEvent, agent_dirpath: Path) -> JsonObject:
+    topics_filepath = _topics_filepath(agent_dirpath)
     topics_filepath.touch()
     save_file_state(topics_filepath)
     return additional_context(event, _prompt(_TOPICS_FILE_INSTRUCTION_PROMPT, topics_filepath))
 
 
-def ensure_topics_file_was_updated(event: HookEvent) -> JsonObject | None:
-    topics_filepath = _ensure_agent_dir_exists(event) / _TOPICS_FILENAME
+def ensure_topics_file_was_updated(event: HookEvent, agent_dirpath: Path) -> JsonObject | None:
+    topics_filepath = _topics_filepath(agent_dirpath)
     if not topics_filepath.exists():
         sys.stderr.write(
             f"klaudeus-topics: no topics file assigned to {event.agent_type}/{event.agent_id} before {event.name},"
@@ -38,8 +37,8 @@ def ensure_topics_file_was_updated(event: HookEvent) -> JsonObject | None:
     return block(event, _prompt(_TOPICS_FILE_NOT_UPDATED_PROMPT, topics_filepath))
 
 
-def _ensure_agent_dir_exists(event: HookEvent) -> Path:
-    return ensure_agent_dir_exists(event.session_id, event.session_transcript_filepath, event.agent_type, event.agent_id)
+def _topics_filepath(agent_dirpath: Path) -> Path:
+    return agent_dirpath / _TOPICS_FILENAME
 
 
 def _prompt(prompt_filename: str, topics_filepath: Path) -> str:
@@ -54,7 +53,8 @@ def main() -> None:
             HookEventName.SUBAGENT_START: assign_topics_file_to_agent,
             HookEventName.STOP: ensure_topics_file_was_updated,
             HookEventName.SUBAGENT_STOP: ensure_topics_file_was_updated,
-        }
+        },
+        with_agent_dir=True,
     )
 
 
