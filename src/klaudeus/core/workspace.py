@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from klaudeus.core import transcript
-from klaudeus.core.files import ensure_file_exists
+from klaudeus.core.files import read_or_create_file
 
 _WORKSPACE_DIRPATH = Path(os.environ["CLAUDE_PROJECT_DIR"]) / ".klaudeus"
 _WORKSPACE_GITIGNORE_FILEPATH = _WORKSPACE_DIRPATH / ".gitignore"
@@ -17,7 +17,7 @@ _TIME_DIR_FORMAT = "%H-%M-%S%z"
 
 def ensure_workspace_dir_exists() -> Path:
     _WORKSPACE_DIRPATH.mkdir(exist_ok=True)
-    ensure_file_exists(_WORKSPACE_GITIGNORE_FILEPATH, _IGNORE_EVERYTHING_PATTERN)
+    read_or_create_file(_WORKSPACE_GITIGNORE_FILEPATH, _IGNORE_EVERYTHING_PATTERN)
     return _WORKSPACE_DIRPATH
 
 
@@ -51,7 +51,7 @@ def _ensure_session_start_published(session_id: str, session_transcript_filepath
         session_started_at = datetime.now(UTC)
     # Concurrent callers compute different dates, hence different paths: the first one publishes
     # its date, the others read it back, and all return the same path
-    return datetime.fromisoformat(ensure_file_exists(session_started_at_filepath, session_started_at.isoformat()))
+    return datetime.fromisoformat(read_or_create_file(session_started_at_filepath, session_started_at.isoformat()))
 
 
 def _session_dirpath(session_id: str, session_started_at: datetime) -> Path:

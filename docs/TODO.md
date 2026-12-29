@@ -4,6 +4,15 @@ status: transient
 
 # Todo
 
+## Traiter les points de relecture mis en attente
+
+Points relevés à la relecture du code, que le mandant a acceptés ou gardés pour plus tard :
+
+- Lire `CLAUDE_PROJECT_DIR` à l'appel, et non à l'import de [workspace.py](../src/klaudeus/core/workspace.py) : importer le module plante hors d'un hook, ce qui gênera une future CLI. Accepté, en attente
+- `session_transcript_filepath` traverse `ensure_agent_dir_exists` et `ensure_session_dir_exists` pour la seule raison de dater la session : tout appelant doit savoir que la date vient du transcript. À discuter
+- `agent_transcript_filepath` de [HookEvent](../src/klaudeus/core/hook/event.py) n'a aucun appelant. À discuter
+- Le lanceur [run.py](../src/klaudeus/core/run.py) lit ses arguments par position et ignore le mot `--requires` : une commande sans ce mot marcherait quand même. À discuter
+
 ## Reverser la proposition d'architecture dans la documentation
 
 Reverser dans des fichiers de documentation les contenus importants de la [proposition d'architecture](/home/neimad/git/klaudeus-topics/.agents/2026-12-24-16-50-38-887-7822cd1a-a7f2-448c-b569-927f42dd0d20/proposition-architecture.md), document de travail qui n'a servi qu'à implémenter. Ce document vit dans le dépôt `klaudeus-topics`, à reverser avant la suppression de ce dépôt.
@@ -134,7 +143,7 @@ Intégrer dans `core` le wrapper de hooks [hook_entry_point.py](/home/neimad/git
 L'intégration est une fusion de `hook_entry_point.py` dans `klaudeus.core.hook`, sans doublon entre les deux :
 
 - Objet d'intention `{exit_code, stdout, stderr}` du wrapper et sortie directe du verdict par `dispatch_hook_event` : un seul contrat
-- Encadrement `<hook event="…">` du wrapper et `wrap_in_hook_tag` de `additional_context` et `block` : un seul encadrement
+- Encadrement `<hook event="…">` du wrapper et `_wrap_in_hook_tag` de `additional_context` et `block` : un seul encadrement
 - Le wrapper reçoit le module du hook, au lieu du module `claudius.hook.<nom>.hook`, et le lance avec l'interpréteur du framework installé, au lieu de celui de `CLAUDIUS_VENV_BIN_DIR`
 - Taille : le wrapper compte 530 lignes, la fusion dépasse la limite de 500 lignes d'un fichier et impose un découpage
 
