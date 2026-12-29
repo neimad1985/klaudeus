@@ -17,7 +17,7 @@ _TIME_DIR_FORMAT = "%H-%M-%S%z"
 
 def ensure_workspace_dir() -> Path:
     _WORKSPACE_DIRPATH.mkdir(exist_ok=True)
-    _WORKSPACE_GITIGNORE_FILEPATH.write_text(_IGNORE_EVERYTHING_PATTERN, encoding="utf-8")
+    ensure_file_exists(_WORKSPACE_GITIGNORE_FILEPATH, _IGNORE_EVERYTHING_PATTERN)
     return _WORKSPACE_DIRPATH
 
 
