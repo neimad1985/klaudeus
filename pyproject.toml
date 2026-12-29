@@ -1,15 +1,19 @@
 [project]
 name = "klaudeus"
 dynamic = ["version"]
-description = "The klaudeus suite: installs every package of the klaudeus framework to extend Claude Code in one go."
+description = "The klaudeus framework, providing the essentials to extend Claude Code: hook handling, session transcript reading, workspace utilities, and the code of every klaudeus plugin."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "neimad1985" }]
 requires-python = ">=3.11"
 dependencies = [
-    "klaudeus-core>=0.1.0",
+    "packaging==26.4",
+    "typer>=0.30.1",
 ]
+
+[project.scripts]
+klaudeus-check-official-hook-events = "klaudeus.core.hook.official_events_check:main"
 
 [build-system]
 requires = ["hatchling==1.33.0", "hatch-vcs==0.5.0"]
@@ -18,5 +22,8 @@ build-backend = "hatchling.build"
 [tool.hatch.version]
 source = "vcs"
 
+[tool.hatch.build.hooks.vcs]
+version-file = "src/klaudeus/_version.py"
+
 [tool.hatch.build.targets.wheel]
-bypass-selection = true
+packages = ["src/klaudeus"]

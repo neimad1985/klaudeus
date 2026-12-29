@@ -1,0 +1,12 @@
+{
+  "name": "klaudeus",
+  "owner": {
+    "name": "neimad1985"
+  },
+  "plugins": [
+    {
+      "name": "klaudeus-topics",
+      "source": "./plugins/klaudeus-topics"
+    }
+  ]
+}

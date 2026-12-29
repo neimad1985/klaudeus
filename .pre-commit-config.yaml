@@ -1,9 +1,14 @@
 repos:
+  - repo: https://github.com/netromdk/vermin
+    rev: v1.9.3
+    hooks:
+      - id: vermin
+        args: ["-t=3.11-", "--violations", "--feature", "union-types","--no-tips", "--no-parse-comments"]
   - repo: local
     hooks:
-      - id: no-op
-        name: no-op
-        entry: "true"
+      - id: check-official-hook-events
+        name: check-official-hook-events
+        entry: uv run klaudeus-check-official-hook-events
         language: system
         pass_filenames: false
         always_run: true

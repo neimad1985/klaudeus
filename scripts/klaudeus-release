@@ -1,0 +1,72 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = "==3.14.10"
+# dependencies = ["typer==0.31.0"]
+# ///
+import json
+import re
+import subprocess
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+_REPOSITORY_DIRPATH = Path(__file__).resolve().parent.parent
+_PLUGINS_DIRPATH = _REPOSITORY_DIRPATH / "plugins"
+_REQUIRED_VERSION = re.compile(r'(?<=--requires )[^\s"\\]+')
+_COMMAND_HELP = (
+    "Release VERSION: write it in the manifest and the hooks of every plugin,"
+    " commit, create the annotated tag and push. The tag publishes the package to PyPI."
+)
+
+app = typer.Typer(
+    no_args_is_help=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+)
+
+
+def _git(*arguments: str) -> str:
+    completed = subprocess.run(
+        ["git", *arguments], cwd=_REPOSITORY_DIRPATH, check=True, capture_output=True, text=True
+    )
+    return completed.stdout.strip()
+
+
+def _repository_is_clean_and_pushed() -> bool:
+    _git("fetch")
+    return not _git("status", "--porcelain") and _git("rev-parse", "HEAD") == _git("rev-parse", "@{upstream}")
+
+
+def _write_manifest_version(plugin_dirpath: Path, version: str) -> None:
+    manifest_filepath = plugin_dirpath / ".claude-plugin" / "plugin.json"
+    manifest = json.loads(manifest_filepath.read_text(encoding="utf-8"))
+    manifest["version"] = version
+    manifest_filepath.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _write_required_version(plugin_dirpath: Path, version: str) -> None:
+    hooks_filepath = plugin_dirpath / "hooks" / "hooks.json"
+    if hooks_filepath.exists():
+        hooks = hooks_filepath.read_text(encoding="utf-8")
+        hooks_filepath.write_text(_REQUIRED_VERSION.sub(version, hooks), encoding="utf-8")
+
+
+@app.command(help=_COMMAND_HELP)
+def release(version: Annotated[str, typer.Argument()]) -> None:
+    if not _repository_is_clean_and_pushed():
+        typer.echo("The repository has uncommitted or unpushed changes.", err=True)
+        raise typer.Exit(1)
+    for plugin_dirpath in sorted(_PLUGINS_DIRPATH.iterdir()):
+        _write_manifest_version(plugin_dirpath, version)
+        _write_required_version(plugin_dirpath, version)
+    _git("commit", "--all", "--message", f"Release {version}")
+    _git("tag", "--annotate", version, "--message", version)
+    _git("push", "--follow-tags")
+
+
+def main() -> None:
+    app()
+
+
+if __name__ == "__main__":
+    main()

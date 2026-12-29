@@ -1,0 +1,12 @@
+{
+  "name": "klaudeus-topics",
+  "version": "0.2.0",
+  "description": "Makes every Claude Code agent keep a topics file: the tree of everything its session opens.",
+  "author": {
+    "name": "neimad1985",
+    "url": "https://github.com/neimad1985"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/neimad1985/klaudeus",
+  "repository": "https://github.com/neimad1985/klaudeus"
+}
