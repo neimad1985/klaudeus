@@ -9,7 +9,7 @@ def topics_filepath(agent_dirpath: Path) -> Path:
     return agent_dirpath / _TOPICS_FILENAME
 
 
-def ensure_topics_file(agent_dirpath: Path) -> Path:
+def ensure_topics_file_exists(agent_dirpath: Path) -> Path:
     filepath = topics_filepath(agent_dirpath)
     ensure_file_exists(filepath, "")
     save_file_digest(filepath)
