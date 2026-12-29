@@ -6,7 +6,12 @@ from klaudeus.core.hook.handler import dispatch_hook_event
 from klaudeus.core.hook.output import additional_context, block
 from klaudeus.core.json import JsonObject
 from klaudeus.core.workspace.agent import ensure_agent_dir_exists
-from klaudeus.topics.topics_file import ensure_topics_file_exists, topics_file_was_updated_since_last_check, topics_filepath
+from klaudeus.topics.topics_file import (
+    ensure_topics_file_exists,
+    save_topics_file_digest,
+    topics_file_was_updated_since_last_check,
+    topics_filepath,
+)
 
 _PROMPTS_DIRPATH = Path(__file__).resolve().parent / "prompts"
 _PROTOCOL_INSTRUCTION_PROMPT = "protocol_instruction.md"
@@ -16,6 +21,7 @@ _TOPICS_FILEPATH_PLACEHOLDER = "{{ topics_filepath }}"
 
 def assign_topics_file_to_agent(event: HookEvent) -> JsonObject:
     filepath = ensure_topics_file_exists(_ensure_agent_dir_exists(event))
+    save_topics_file_digest(filepath)
     return additional_context(event, _prompt(_PROTOCOL_INSTRUCTION_PROMPT, filepath))
 
 
@@ -27,7 +33,9 @@ def ensure_topics_file_was_updated(event: HookEvent) -> JsonObject | None:
             f"klaudeus-topics: no topics file assigned to {event.agent_type}/{event.agent_id} before {event.name},"
             " assigned now: plugin loaded during the session, or start hook not run\n"
         )
-        return block(event, _prompt(_PROTOCOL_INSTRUCTION_PROMPT, ensure_topics_file_exists(agent_dirpath)))
+        ensure_topics_file_exists(agent_dirpath)
+        save_topics_file_digest(filepath)
+        return block(event, _prompt(_PROTOCOL_INSTRUCTION_PROMPT, filepath))
     if topics_file_was_updated_since_last_check(filepath) or event.stop_hook_active:
         return None
     return block(event, _prompt(_PROTOCOL_VIOLATION_PROMPT, filepath))
