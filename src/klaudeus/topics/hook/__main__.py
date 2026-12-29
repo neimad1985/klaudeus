@@ -37,8 +37,8 @@ def ensure_topics_file_was_updated(event: HookEvent, agent_dirpath: Path) -> Jso
     return block(event, _prompt(_TOPICS_FILE_NOT_UPDATED_PROMPT, topics_filepath))
 
 
-def _topics_filepath(agent_dirpath: Path) -> Path:
-    return agent_dirpath / _TOPICS_FILENAME
+def _topics_filepath(topics_dirpath: Path) -> Path:
+    return topics_dirpath / _TOPICS_FILENAME
 
 
 def _prompt(prompt_filename: str, topics_filepath: Path) -> str:
