@@ -23,16 +23,26 @@ def ensure_workspace_dir_exists() -> Path:
 
 def ensure_session_dir_exists(session_id: str, session_transcript_filepath: Path) -> Path:
     ensure_workspace_dir_exists()
-    session_dirpath = _find_session_dirpath(session_id) or _new_session_dirpath(session_id, session_transcript_filepath)
+    session_dirpath = _find_session_dirpath(session_id) or _session_dirpath(
+        session_id, _ensure_session_start_published(session_id, session_transcript_filepath)
+    )
     session_dirpath.mkdir(parents=True, exist_ok=True)
     return session_dirpath
+
+
+def ensure_agent_dir_exists(
+    session_id: str, session_transcript_filepath: Path, agent_type: str, agent_id: str
+) -> Path:
+    agent_dirpath = ensure_session_dir_exists(session_id, session_transcript_filepath) / agent_type / agent_id
+    agent_dirpath.mkdir(parents=True, exist_ok=True)
+    return agent_dirpath
 
 
 def _find_session_dirpath(session_id: str) -> Path | None:
     return next(_WORKSPACE_DIRPATH.glob(f"*/*/{session_id}"), None)
 
 
-def _new_session_dirpath(session_id: str, session_transcript_filepath: Path) -> Path:
+def _ensure_session_start_published(session_id: str, session_transcript_filepath: Path) -> datetime:
     _TEMP_DIRPATH.mkdir(mode=0o700, exist_ok=True)
     session_started_at_filepath = _TEMP_DIRPATH / f"session-{session_id}-started-at.txt"
     if session_transcript_filepath.exists():
@@ -41,9 +51,10 @@ def _new_session_dirpath(session_id: str, session_transcript_filepath: Path) -> 
         session_started_at = datetime.now(UTC)
     # Concurrent callers compute different dates, hence different paths: the first one publishes
     # its date, the others read it back, and all return the same path
-    session_started_at = datetime.fromisoformat(
-        ensure_file_exists(session_started_at_filepath, session_started_at.isoformat())
-    )
+    return datetime.fromisoformat(ensure_file_exists(session_started_at_filepath, session_started_at.isoformat()))
+
+
+def _session_dirpath(session_id: str, session_started_at: datetime) -> Path:
     local_session_started_at = session_started_at.astimezone()
     return (
         _WORKSPACE_DIRPATH
