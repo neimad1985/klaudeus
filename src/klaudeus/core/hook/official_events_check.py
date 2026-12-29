@@ -78,3 +78,7 @@ def check_official_hook_events() -> None:
 
 def main() -> None:
     app()
+
+
+if __name__ == "__main__":
+    main()
