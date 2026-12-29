@@ -15,14 +15,14 @@ _DATE_DIR_FORMAT = "%Y-%m-%d"
 _TIME_DIR_FORMAT = "%H-%M-%S%z"
 
 
-def ensure_workspace_dir() -> Path:
+def ensure_workspace_dir_exists() -> Path:
     _WORKSPACE_DIRPATH.mkdir(exist_ok=True)
     ensure_file_exists(_WORKSPACE_GITIGNORE_FILEPATH, _IGNORE_EVERYTHING_PATTERN)
     return _WORKSPACE_DIRPATH
 
 
-def ensure_session_dir(session_id: str, session_transcript_filepath: Path) -> Path:
-    ensure_workspace_dir()
+def ensure_session_dir_exists(session_id: str, session_transcript_filepath: Path) -> Path:
+    ensure_workspace_dir_exists()
     session_dirpath = _find_session_dirpath(session_id) or _new_session_dirpath(session_id, session_transcript_filepath)
     session_dirpath.mkdir(parents=True, exist_ok=True)
     return session_dirpath

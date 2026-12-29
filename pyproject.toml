@@ -9,7 +9,6 @@ authors = [{ name = "neimad1985" }]
 requires-python = ">=3.11"
 dependencies = [
     "packaging==26.4",
-    "typer>=0.30.1",
 ]
 
 [build-system]

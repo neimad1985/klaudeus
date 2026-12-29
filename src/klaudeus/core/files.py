@@ -4,30 +4,24 @@ import tempfile
 from pathlib import Path
 
 
-def ensure_file_exists(filepath: Path) -> None:
-    try:
-        filepath.open("x", encoding="utf-8").close()
-    except FileExistsError:
-        pass
-
-
-def create_file_atomically(filepath: Path, text: str) -> bool:
+def ensure_file_exists(filepath: Path, initial_text: str) -> str:
     # Written aside, then published by a hard link that fails if the file exists: unlike
     # `open("x")`, a concurrent reader never sees a partial content
     descriptor, candidate_filename = tempfile.mkstemp(dir=filepath.parent, prefix=f".{filepath.name}.")
     candidate_filepath = Path(candidate_filename)
     with os.fdopen(descriptor, "w", encoding="utf-8") as candidate:
-        candidate.write(text)
+        candidate.write(initial_text)
     try:
         os.link(candidate_filepath, filepath)
-        return True
+        actual_text = initial_text
     except FileExistsError:
-        return False
+        actual_text = filepath.read_text(encoding="utf-8")
     finally:
         candidate_filepath.unlink()
+    return actual_text
 
 
-def save_file_digest(filepath: Path) -> None:
+def save_file_state(filepath: Path) -> None:
     _digest_filepath(filepath).write_text(_digest(filepath), encoding="utf-8")
 
 

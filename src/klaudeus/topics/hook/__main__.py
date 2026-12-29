@@ -20,23 +20,24 @@ _TOPICS_FILEPATH_PLACEHOLDER = "{{ topics_filepath }}"
 
 
 def assign_topics_file_to_agent(event: HookEvent) -> JsonObject:
-    filepath = ensure_topics_file_exists(_ensure_agent_dir_exists(event))
-    save_topics_file_state(filepath)
+    topics_dirpath = _ensure_agent_dir_exists(event)
+    filepath = ensure_topics_file_exists(topics_dirpath)
+    save_topics_file_state(topics_dirpath)
     return additional_context(event, _prompt(_PROTOCOL_INSTRUCTION_PROMPT, filepath))
 
 
 def ensure_topics_file_was_updated(event: HookEvent) -> JsonObject | None:
-    agent_dirpath = _ensure_agent_dir_exists(event)
-    filepath = topics_filepath(agent_dirpath)
+    topics_dirpath = _ensure_agent_dir_exists(event)
+    filepath = topics_filepath(topics_dirpath)
     if not filepath.exists():
         sys.stderr.write(
             f"klaudeus-topics: no topics file assigned to {event.agent_type}/{event.agent_id} before {event.name},"
             " assigned now: plugin loaded during the session, or start hook not run\n"
         )
-        ensure_topics_file_exists(agent_dirpath)
-        save_topics_file_state(filepath)
+        ensure_topics_file_exists(topics_dirpath)
+        save_topics_file_state(topics_dirpath)
         return block(event, _prompt(_PROTOCOL_INSTRUCTION_PROMPT, filepath))
-    if topics_file_was_updated_since_last_check(filepath) or event.stop_hook_active:
+    if topics_file_was_updated_since_last_check(topics_dirpath) or event.stop_hook_active:
         return None
     return block(event, _prompt(_PROTOCOL_VIOLATION_PROMPT, filepath))
 

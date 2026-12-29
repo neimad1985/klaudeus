@@ -13,7 +13,7 @@ status: draft
 Give every hook of every plugin the same command. It asks uv where the framework lives, tells the user if it is missing, then hands over to the shared launcher, which checks the installed version against the one the plugin requires:
 
 ```sh
-python="$(uv tool dir)/klaudeus/bin/python"; [ -x "$python" ] || { printf '%s' '{"systemMessage": "klaudeus-<feature>: uv or the klaudeus framework is missing. Run: uv tool install klaudeus"}'; exit 0; }; exec "$python" -m klaudeus.core.run klaudeus.<feature> --requires <version>
+python="$(uv tool dir)/klaudeus/bin/python"; [ -x "$python" ] || { printf '%s' '{"systemMessage": "klaudeus-<feature>: uv or the klaudeus framework is missing. Run: uv tool install klaudeus"}'; exit 0; }; exec "$python" -m klaudeus.core.run klaudeus.<feature>.hook --requires <version>
 ```
 
 Repeat the command under each event of `hooks.json`: no syntax groups several events.

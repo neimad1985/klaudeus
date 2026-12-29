@@ -12,9 +12,9 @@ Reverser dans des fichiers de documentation les contenus importants de la [propo
 
 Un plugin qui n'apporte que des skills n'a aucun hook pour vérifier que le framework est présent et assez récent. Point gardé pour plus tard par le mandant. Sa piste : un hook `PreToolUse` sur Bash, puisqu'une commande ne passe que par Bash, ou une variable d'environnement. Idée de l'agent : tout plugin porte au moins un hook de démarrage qui ne fait que cette vérification. Comme aucun hook n'installe, il n'y a ni ordre ni concurrence à gérer.
 
-## Revoir le lanceur des hooks et le nom de leur module
+## Revoir le lanceur des hooks
 
-Ajustements que le mandant fera : le nom et la forme du lanceur commun, [klaudeus.core.run](../src/klaudeus/core/run.py), et le nom du module d'un hook, comme `klaudeus.topics`, qui ne contient pas le mot hook, ce que le mandant juge contre-intuitif pour un utilisateur.
+Ajustement que le mandant fera : le nom et la forme du lanceur commun, [klaudeus.core.run](../src/klaudeus/core/run.py).
 
 ## Essayer le plugin installé
 
