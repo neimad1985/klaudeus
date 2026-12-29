@@ -15,12 +15,17 @@ _DATE_DIR_FORMAT = "%Y-%m-%d"
 _TIME_DIR_FORMAT = "%H-%M-%S%z"
 
 
-def session_dirpath(session_id: str, session_transcript_filepath: Path) -> Path:
-    return _find_session_dirpath(session_id) or _new_session_dirpath(session_id, session_transcript_filepath)
+def ensure_workspace_dir() -> Path:
+    _WORKSPACE_DIRPATH.mkdir(exist_ok=True)
+    create_file_if_absent(_WORKSPACE_GITIGNORE_FILEPATH, _IGNORE_EVERYTHING_PATTERN)
+    return _WORKSPACE_DIRPATH
 
 
-def ensure_workspace_ignored() -> None:
-    _WORKSPACE_GITIGNORE_FILEPATH.write_text(_IGNORE_EVERYTHING_PATTERN, encoding="utf-8")
+def ensure_session_dir(session_id: str, session_transcript_filepath: Path) -> Path:
+    ensure_workspace_dir()
+    session_dirpath = _find_session_dirpath(session_id) or _new_session_dirpath(session_id, session_transcript_filepath)
+    session_dirpath.mkdir(parents=True, exist_ok=True)
+    return session_dirpath
 
 
 def _find_session_dirpath(session_id: str) -> Path | None:

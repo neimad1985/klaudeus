@@ -5,7 +5,6 @@ from pathlib import Path
 
 
 def ensure_file_exists(filepath: Path) -> None:
-    filepath.parent.mkdir(parents=True, exist_ok=True)
     try:
         filepath.open("x", encoding="utf-8").close()
     except FileExistsError:
