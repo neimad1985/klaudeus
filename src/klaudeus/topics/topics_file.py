@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from klaudeus.core.files import file_has_changed, read_or_create_file, save_file_state
+from klaudeus.core.files import file_has_changed, save_file_state
 
 _TOPICS_FILENAME = "topics.md"
 
@@ -11,7 +11,7 @@ def topics_filepath(topics_dirpath: Path) -> Path:
 
 def ensure_topics_file_exists(topics_dirpath: Path) -> Path:
     filepath = topics_filepath(topics_dirpath)
-    read_or_create_file(filepath)
+    filepath.touch()
     return filepath
 
 
