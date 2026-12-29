@@ -4,14 +4,6 @@ status: transient
 
 # Todo
 
-## Rapatrier le skill d'écriture des plugins dans un CLAUDE.md
-
-Le skill [klaudeus-writing-plugins](/home/neimad/git/conf/claude/skills/klaudeus-writing-plugins/SKILL.md) existait parce que les plugins étaient éclatés entre plusieurs dépôts. Avec un seul dépôt, son contenu rejoint un CLAUDE.md de ce dépôt, et le skill disparaît.
-
-## Refaire le README
-
-Le [README.md](../README.md) actuel décrit encore un méta-paquet sans code, à réécrire entièrement. Il explique aux utilisateurs toutes les subtilités de l'architecture à prérequis : installer le framework à la main avant tout plugin, lancer `/reload-plugins` après chaque installation ou mise à jour d'un plugin, lancer `uv tool upgrade klaudeus` quand on met à jour ses plugins, le message qu'un hook affiche quand le framework manque ou est trop ancien, et le fait qu'un plugin désinstallé laisse les commandes du framework en place.
-
 ## Reverser la proposition d'architecture dans la documentation
 
 Reverser dans des fichiers de documentation les contenus importants de la [proposition d'architecture](/home/neimad/git/klaudeus-topics/.agents/2026-12-24-16-50-38-887-7822cd1a-a7f2-448c-b569-927f42dd0d20/proposition-architecture.md), document de travail qui n'a servi qu'à implémenter. Ce document vit dans le dépôt `klaudeus-topics`, à reverser avant la suppression de ce dépôt.
@@ -156,7 +148,7 @@ Le hook vérifie que l'agent respecte le format de l'arbre, notamment la cohére
 
 ## Industrialiser la création des plugins klaudeus
 
-Donner aux agents les moyens de créer chaque futur plugin klaudeus sans erreur, avec les mêmes recettes. Les conventions communes vivent d'abord dans [klaudeus-writing-plugins](/home/neimad/git/conf/claude/skills/klaudeus-writing-plugins/SKILL.md), à [rapatrier dans un CLAUDE.md](#rapatrier-le-skill-décriture-des-plugins-dans-un-claudemd). Restent :
+Donner aux agents les moyens de créer chaque futur plugin klaudeus sans erreur, avec les mêmes recettes. Les conventions communes vivent dans les CLAUDE.md du dépôt, comme celui de [plugins/](../plugins/CLAUDE.md). Restent :
 
 - Génération : un plugin klaudeus crée le squelette d'un nouveau plugin, sans copier ni cookiecutter
 - Contrôles mécaniques : des hooks pre-commit qui vérifient l'arborescence et les conventions de chaque plugin
