@@ -1,18 +1,14 @@
 import sys
 from pathlib import Path
 
+from klaudeus.core.files import file_has_changed, save_file_state
 from klaudeus.core.hook.event import HookEvent, HookEventName
 from klaudeus.core.hook.handler import dispatch_hook_event
 from klaudeus.core.hook.output import additional_context, block
 from klaudeus.core.json import JsonObject
 from klaudeus.core.workspace import ensure_agent_dir_exists
-from klaudeus.topics.topics_file import (
-    ensure_topics_file_exists,
-    save_topics_file_state,
-    topics_file_was_updated_since_last_check,
-    topics_filepath,
-)
 
+_TOPICS_FILENAME = "topics.md"
 _PROMPTS_DIRPATH = Path(__file__).resolve().parent / "prompts"
 _TOPICS_FILE_INSTRUCTION_PROMPT = "topics_file_instruction.md"
 _TOPICS_FILE_NOT_UPDATED_PROMPT = "topics_file_not_updated.md"
@@ -20,24 +16,24 @@ _TOPICS_FILEPATH_PLACEHOLDER = "{{ topics_filepath }}"
 
 
 def assign_topics_file_to_agent(event: HookEvent) -> JsonObject:
-    topics_dirpath = _ensure_agent_dir_exists(event)
-    filepath = ensure_topics_file_exists(topics_dirpath)
-    save_topics_file_state(topics_dirpath)
+    filepath = _ensure_agent_dir_exists(event) / _TOPICS_FILENAME
+    filepath.touch()
+    save_file_state(filepath)
     return additional_context(event, _prompt(_TOPICS_FILE_INSTRUCTION_PROMPT, filepath))
 
 
 def ensure_topics_file_was_updated(event: HookEvent) -> JsonObject | None:
-    topics_dirpath = _ensure_agent_dir_exists(event)
-    filepath = topics_filepath(topics_dirpath)
+    filepath = _ensure_agent_dir_exists(event) / _TOPICS_FILENAME
     if not filepath.exists():
         sys.stderr.write(
             f"klaudeus-topics: no topics file assigned to {event.agent_type}/{event.agent_id} before {event.name},"
             " assigned now: plugin loaded during the session, or start hook not run\n"
         )
-        ensure_topics_file_exists(topics_dirpath)
-        save_topics_file_state(topics_dirpath)
+        filepath.touch()
+        save_file_state(filepath)
         return block(event, _prompt(_TOPICS_FILE_INSTRUCTION_PROMPT, filepath))
-    if topics_file_was_updated_since_last_check(topics_dirpath) or event.stop_hook_active:
+    if event.stop_hook_active or file_has_changed(filepath):
+        save_file_state(filepath)
         return None
     return block(event, _prompt(_TOPICS_FILE_NOT_UPDATED_PROMPT, filepath))
 
