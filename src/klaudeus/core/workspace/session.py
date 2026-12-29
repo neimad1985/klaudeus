@@ -15,15 +15,12 @@ _DATE_DIR_FORMAT = "%Y-%m-%d"
 _TIME_DIR_FORMAT = "%H-%M-%S%z"
 
 
-def ensure_session_dir(session_id: str, session_transcript_filepath: Path) -> Path:
-    session_dirpath = _find_session_dirpath(session_id)
-    if not session_dirpath:
-        session_dirpath = _new_session_dirpath(session_id, session_transcript_filepath)
-        # `exist_ok` is not redundant with the `if`: a concurrent caller may have created the
-        # directory since the lookup
-        session_dirpath.mkdir(parents=True, exist_ok=True)
-        _WORKSPACE_GITIGNORE_FILEPATH.write_text(_IGNORE_EVERYTHING_PATTERN, encoding="utf-8")
-    return session_dirpath
+def session_dirpath(session_id: str, session_transcript_filepath: Path) -> Path:
+    return _find_session_dirpath(session_id) or _new_session_dirpath(session_id, session_transcript_filepath)
+
+
+def ensure_workspace_ignored() -> None:
+    _WORKSPACE_GITIGNORE_FILEPATH.write_text(_IGNORE_EVERYTHING_PATTERN, encoding="utf-8")
 
 
 def _find_session_dirpath(session_id: str) -> Path | None:

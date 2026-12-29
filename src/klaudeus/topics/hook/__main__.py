@@ -5,7 +5,7 @@ from klaudeus.core.hook.event import HookEvent, HookEventName
 from klaudeus.core.hook.handler import dispatch_hook_event
 from klaudeus.core.hook.output import additional_context, block
 from klaudeus.core.json import JsonObject
-from klaudeus.core.workspace.agent import ensure_agent_dir
+from klaudeus.core.workspace.agent import agent_dirpath, ensure_agent_dir
 
 _TOPICS_FILENAME = "topics.md"
 _PROMPTS_DIRPATH = Path(__file__).resolve().parent / "prompts"
@@ -16,6 +16,7 @@ _TOPICS_FILEPATH_PLACEHOLDER = "{{ topics_filepath }}"
 
 def assign_topics_file_to_agent(event: HookEvent) -> JsonObject:
     topics_filepath = _topics_filepath(event)
+    ensure_agent_dir(topics_filepath.parent)
     ensure_file_exists(topics_filepath)
     save_file_digest(topics_filepath)
     return additional_context(event, _prompt(_PROTOCOL_INSTRUCTION_PROMPT, topics_filepath))
@@ -30,10 +31,10 @@ def ensure_topics_file_was_updated(event: HookEvent) -> JsonObject | None:
 
 
 def _topics_filepath(event: HookEvent) -> Path:
-    agent_dirpath = ensure_agent_dir(
-        event.session_id, event.session_transcript_filepath, event.agent_type, event.agent_id
+    return (
+        agent_dirpath(event.session_id, event.session_transcript_filepath, event.agent_type, event.agent_id)
+        / _TOPICS_FILENAME
     )
-    return agent_dirpath / _TOPICS_FILENAME
 
 
 def _prompt(prompt_filename: str, topics_filepath: Path) -> str:
