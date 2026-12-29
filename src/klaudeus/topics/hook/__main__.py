@@ -8,7 +8,7 @@ from klaudeus.core.json import JsonObject
 from klaudeus.core.workspace.agent import ensure_agent_dir_exists
 from klaudeus.topics.topics_file import (
     ensure_topics_file_exists,
-    save_topics_file_digest,
+    save_topics_file_state,
     topics_file_was_updated_since_last_check,
     topics_filepath,
 )
@@ -21,7 +21,7 @@ _TOPICS_FILEPATH_PLACEHOLDER = "{{ topics_filepath }}"
 
 def assign_topics_file_to_agent(event: HookEvent) -> JsonObject:
     filepath = ensure_topics_file_exists(_ensure_agent_dir_exists(event))
-    save_topics_file_digest(filepath)
+    save_topics_file_state(filepath)
     return additional_context(event, _prompt(_PROTOCOL_INSTRUCTION_PROMPT, filepath))
 
 
@@ -34,7 +34,7 @@ def ensure_topics_file_was_updated(event: HookEvent) -> JsonObject | None:
             " assigned now: plugin loaded during the session, or start hook not run\n"
         )
         ensure_topics_file_exists(agent_dirpath)
-        save_topics_file_digest(filepath)
+        save_topics_file_state(filepath)
         return block(event, _prompt(_PROTOCOL_INSTRUCTION_PROMPT, filepath))
     if topics_file_was_updated_since_last_check(filepath) or event.stop_hook_active:
         return None
