@@ -11,7 +11,7 @@ def ensure_file_exists(filepath: Path) -> None:
         pass
 
 
-def create_file_if_absent(filepath: Path, text: str) -> bool:
+def create_file_atomically(filepath: Path, text: str) -> bool:
     # Written aside, then published by a hard link that fails if the file exists: unlike
     # `open("x")`, a concurrent reader never sees a partial content
     descriptor, candidate_filename = tempfile.mkstemp(dir=filepath.parent, prefix=f".{filepath.name}.")
