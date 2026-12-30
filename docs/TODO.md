@@ -4,6 +4,10 @@ status: transient
 
 # Todo
 
+## Mettre en place la branche `dev`
+
+Le workflow des [branches](../CLAUDE.md#branches) suppose une branche `dev`, qui n'existe pas encore : la créer à partir de `main`, la pousser, puis protéger `main` sur GitHub, comme par une règle qui interdit sa suppression et les poussées forcées. Une règle qui interdirait toute poussée directe sur `main` bloquerait aussi `klaudeus-release`, sauf à l'en exempter.
+
 ## Écrire la CLI du transcript
 
 La commande [klaudeus-transcript](../src/klaudeus/core/transcript/cli.py) n'affiche que `transcript` : elle existe pour que le paquet expose au moins une commande, faute de quoi `uv tool install klaudeus` refuse de l'installer. Lui donner son vrai rôle, lire le transcript d'une session ou agir dessus.
