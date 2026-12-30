@@ -8,7 +8,7 @@ from klaudeus import __version__
 
 
 def main() -> None:
-    hook_module, _, required_version = sys.argv[1:]
+    hook_module, required_version = sys.argv[1:]
     if Version(__version__) < Version(required_version):
         message = (
             f"klaudeus {__version__} installed, this plugin requires at least {required_version}."

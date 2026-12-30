@@ -13,7 +13,7 @@ import typer
 
 _REPOSITORY_DIRPATH = Path(__file__).resolve().parent.parent
 _PLUGINS_DIRPATH = _REPOSITORY_DIRPATH / "plugins"
-_REQUIRED_VERSION = re.compile(r'(?<=--requires )[^\s"\\]+')
+_REQUIRED_VERSION = re.compile(r'(?P<launch>klaudeus\.core\.run \S+ )[^\s"\\]+')
 _COMMAND_HELP = (
     "Release VERSION: write it in the manifest and the hooks of every plugin,"
     " commit, create the annotated tag and push. The tag publishes the package to PyPI."
@@ -48,7 +48,7 @@ def _write_required_version(plugin_dirpath: Path, version: str) -> None:
     hooks_filepath = plugin_dirpath / "hooks" / "hooks.json"
     if hooks_filepath.exists():
         hooks = hooks_filepath.read_text(encoding="utf-8")
-        hooks_filepath.write_text(_REQUIRED_VERSION.sub(version, hooks), encoding="utf-8")
+        hooks_filepath.write_text(_REQUIRED_VERSION.sub(rf"\g<launch>{version}", hooks), encoding="utf-8")
 
 
 @app.command(help=_COMMAND_HELP)

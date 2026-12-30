@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python=\"$(uv tool dir)/klaudeus/bin/python\"; [ -x \"$python\" ] || { printf '%s' '{\"systemMessage\": \"klaudeus-topics: uv or the klaudeus framework is missing. Run: uv tool install klaudeus\"}'; exit 0; }; exec \"$python\" -m klaudeus.core.run klaudeus.topics.hook --requires 0.2.0"
+            "command": "python=\"$(uv tool dir)/klaudeus/bin/python\"; [ -x \"$python\" ] || { printf '%s' '{\"systemMessage\": \"klaudeus-topics: uv or the klaudeus framework is missing. Run: uv tool install klaudeus\"}'; exit 0; }; exec \"$python\" -m klaudeus.core.run klaudeus.topics.hook 0.2.0"
           }
         ]
       }
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python=\"$(uv tool dir)/klaudeus/bin/python\"; [ -x \"$python\" ] || { printf '%s' '{\"systemMessage\": \"klaudeus-topics: uv or the klaudeus framework is missing. Run: uv tool install klaudeus\"}'; exit 0; }; exec \"$python\" -m klaudeus.core.run klaudeus.topics.hook --requires 0.2.0"
+            "command": "python=\"$(uv tool dir)/klaudeus/bin/python\"; [ -x \"$python\" ] || { printf '%s' '{\"systemMessage\": \"klaudeus-topics: uv or the klaudeus framework is missing. Run: uv tool install klaudeus\"}'; exit 0; }; exec \"$python\" -m klaudeus.core.run klaudeus.topics.hook 0.2.0"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python=\"$(uv tool dir)/klaudeus/bin/python\"; [ -x \"$python\" ] || { printf '%s' '{\"systemMessage\": \"klaudeus-topics: uv or the klaudeus framework is missing. Run: uv tool install klaudeus\"}'; exit 0; }; exec \"$python\" -m klaudeus.core.run klaudeus.topics.hook --requires 0.2.0"
+            "command": "python=\"$(uv tool dir)/klaudeus/bin/python\"; [ -x \"$python\" ] || { printf '%s' '{\"systemMessage\": \"klaudeus-topics: uv or the klaudeus framework is missing. Run: uv tool install klaudeus\"}'; exit 0; }; exec \"$python\" -m klaudeus.core.run klaudeus.topics.hook 0.2.0"
           }
         ]
       }
@@ -35,7 +35,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python=\"$(uv tool dir)/klaudeus/bin/python\"; [ -x \"$python\" ] || { printf '%s' '{\"systemMessage\": \"klaudeus-topics: uv or the klaudeus framework is missing. Run: uv tool install klaudeus\"}'; exit 0; }; exec \"$python\" -m klaudeus.core.run klaudeus.topics.hook --requires 0.2.0"
+            "command": "python=\"$(uv tool dir)/klaudeus/bin/python\"; [ -x \"$python\" ] || { printf '%s' '{\"systemMessage\": \"klaudeus-topics: uv or the klaudeus framework is missing. Run: uv tool install klaudeus\"}'; exit 0; }; exec \"$python\" -m klaudeus.core.run klaudeus.topics.hook 0.2.0"
           }
         ]
       }
