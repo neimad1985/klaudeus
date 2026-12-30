@@ -13,10 +13,13 @@ import typer
 
 _REPOSITORY_DIRPATH = Path(__file__).resolve().parent.parent
 _PLUGINS_DIRPATH = _REPOSITORY_DIRPATH / "plugins"
+_DEVELOPMENT_BRANCH = "dev"
+_RELEASE_BRANCH = "main"
 _REQUIRED_VERSION = re.compile(r'(?P<launch>klaudeus\.core\.run \S+ )[^\s"\\]+')
 _COMMAND_HELP = (
-    "Release VERSION: write it in the manifest and the hooks of every plugin,"
-    " commit, create the annotated tag and push. The tag publishes the package to PyPI."
+    f"Release VERSION from the {_DEVELOPMENT_BRANCH} branch: write it in the manifest and the hooks of every"
+    f" plugin, commit, create the annotated tag, then push {_DEVELOPMENT_BRANCH}, {_RELEASE_BRANCH} and the tag."
+    " The tag publishes the package to PyPI."
 )
 
 app = typer.Typer(
@@ -34,7 +37,9 @@ def _git(*arguments: str) -> str:
 
 def _repository_is_clean_and_pushed() -> bool:
     _git("fetch")
-    return not _git("status", "--porcelain") and _git("rev-parse", "HEAD") == _git("rev-parse", "@{upstream}")
+    return not _git("status", "--porcelain") and _git("rev-parse", "HEAD") == _git(
+        "rev-parse", f"origin/{_DEVELOPMENT_BRANCH}"
+    )
 
 
 def _write_manifest_version(plugin_dirpath: Path, version: str) -> None:
@@ -53,15 +58,22 @@ def _write_required_version(plugin_dirpath: Path, version: str) -> None:
 
 @app.command(help=_COMMAND_HELP)
 def release(version: Annotated[str, typer.Argument()]) -> None:
+    if _git("branch", "--show-current") != _DEVELOPMENT_BRANCH:
+        typer.echo(f"Release from the {_DEVELOPMENT_BRANCH} branch only.", err=True)
+        raise typer.Exit(1)
     if not _repository_is_clean_and_pushed():
         typer.echo("The repository has uncommitted or unpushed changes.", err=True)
         raise typer.Exit(1)
-    for plugin_dirpath in sorted(_PLUGINS_DIRPATH.iterdir()):
+    for manifest_filepath in sorted(_PLUGINS_DIRPATH.glob("*/.claude-plugin/plugin.json")):
+        plugin_dirpath = manifest_filepath.parent.parent
         _write_manifest_version(plugin_dirpath, version)
         _write_required_version(plugin_dirpath, version)
     _git("commit", "--all", "--message", f"Release {version}")
     _git("tag", "--annotate", version, "--message", version)
-    _git("push", "--follow-tags")
+    _git(
+        "push", "--atomic", "origin",
+        f"HEAD:refs/heads/{_DEVELOPMENT_BRANCH}", f"HEAD:refs/heads/{_RELEASE_BRANCH}", f"refs/tags/{version}",
+    )
 
 
 def main() -> None:

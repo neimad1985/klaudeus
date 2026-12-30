@@ -6,7 +6,7 @@ status: transient
 
 ## Mettre en place la branche `dev`
 
-Le workflow des [branches](../CLAUDE.md#branches) suppose une branche `dev`, qui n'existe pas encore : la créer à partir de `main`, la pousser, puis protéger `main` sur GitHub, comme par une règle qui interdit sa suppression et les poussées forcées. Une règle qui interdirait toute poussée directe sur `main` bloquerait aussi `klaudeus-release`, sauf à l'en exempter.
+Le workflow des [branches](../CLAUDE.md#branches) suppose une branche `dev`, qui n'existe pas encore : la créer à partir de `main`, puis la pousser. La règle GitHub qui protège `main` est en place : elle interdit sa suppression et les poussées forcées, et impose un historique linéaire. Elle ne coche pas **Restrict updates**, qui bloquerait aussi `klaudeus-release`.
 
 ## Écrire la CLI du transcript
 

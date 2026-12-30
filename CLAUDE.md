@@ -32,6 +32,8 @@ Export a command in `[project.scripts]` only when users of the framework run it.
 
 Work and commit on the `dev` branch, never on `main`. `main` is the default branch, the one a user clones when adding the marketplace: it only moves at a release, so that the plugins it serves always match the framework published on PyPI. A commit on `main` between 2 releases would ship plugins that call code the published framework lacks.
 
+Keep the history linear: never create a merge commit, rebase instead. A GitHub ruleset requires a linear history on `main`, and rejects a release whose `dev` holds a merge commit.
+
 ## Releases
 
 Pushing a tag publishes the package to PyPI. The tag also sets the package version, and every plugin carries that same version: its `plugin.json`, and the minimum framework version its hooks require. Never write a version or create a tag by hand, release with [klaudeus-release](scripts/klaudeus-release), from `dev` only. It takes the bare version number, without a `v` prefix, commits the release on `dev`, tags it, then pushes `dev`, `main` and the tag together, `main` moving forward to the release commit without force:
