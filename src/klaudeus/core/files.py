@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 
 
-def read_or_create_file(filepath: Path, creation_text: str = "") -> str:
+def read_or_create_file(filepath: Path, creation_text: str) -> str:
     # Written aside, then published by a hard link that fails if the file exists: unlike
     # `open("x")`, a concurrent reader never sees a partial content
     descriptor, candidate_filename = tempfile.mkstemp(dir=filepath.parent, prefix=f".{filepath.name}.")

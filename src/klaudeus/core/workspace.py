@@ -7,8 +7,8 @@ from pathlib import Path
 from klaudeus.core import transcript
 from klaudeus.core.files import read_or_create_file
 
-_WORKSPACE_DIRPATH = Path(os.environ["CLAUDE_PROJECT_DIR"]) / ".klaudeus"
-_WORKSPACE_GITIGNORE_FILEPATH = _WORKSPACE_DIRPATH / ".gitignore"
+_WORKSPACE_DIRNAME = ".klaudeus"
+_WORKSPACE_GITIGNORE_FILENAME = ".gitignore"
 _IGNORE_EVERYTHING_PATTERN = "*\n"
 _TEMP_DIRPATH = Path(tempfile.gettempdir()) / f"klaudeus-{getpass.getuser()}"
 _DATE_DIR_FORMAT = "%Y-%m-%d"
@@ -16,9 +16,10 @@ _TIME_DIR_FORMAT = "%H-%M-%S%z"
 
 
 def ensure_workspace_dir_exists() -> Path:
-    _WORKSPACE_DIRPATH.mkdir(exist_ok=True)
-    read_or_create_file(_WORKSPACE_GITIGNORE_FILEPATH, _IGNORE_EVERYTHING_PATTERN)
-    return _WORKSPACE_DIRPATH
+    workspace_dirpath = _workspace_dirpath()
+    workspace_dirpath.mkdir(exist_ok=True)
+    read_or_create_file(workspace_dirpath / _WORKSPACE_GITIGNORE_FILENAME, _IGNORE_EVERYTHING_PATTERN)
+    return workspace_dirpath
 
 
 def ensure_session_dir_exists(session_id: str, session_transcript_filepath: Path) -> Path:
@@ -38,8 +39,12 @@ def ensure_agent_dir_exists(
     return agent_dirpath
 
 
+def _workspace_dirpath() -> Path:
+    return Path(os.environ["CLAUDE_PROJECT_DIR"]) / _WORKSPACE_DIRNAME
+
+
 def _find_session_dirpath(session_id: str) -> Path | None:
-    return next(_WORKSPACE_DIRPATH.glob(f"*/*/{session_id}"), None)
+    return next(_workspace_dirpath().glob(f"*/*/{session_id}"), None)
 
 
 def _ensure_session_start_published(session_id: str, session_transcript_filepath: Path) -> datetime:
@@ -57,7 +62,7 @@ def _ensure_session_start_published(session_id: str, session_transcript_filepath
 def _session_dirpath(session_id: str, session_started_at: datetime) -> Path:
     local_session_started_at = session_started_at.astimezone()
     return (
-        _WORKSPACE_DIRPATH
+        _workspace_dirpath()
         / local_session_started_at.strftime(_DATE_DIR_FORMAT)
         / local_session_started_at.strftime(_TIME_DIR_FORMAT)
         / session_id

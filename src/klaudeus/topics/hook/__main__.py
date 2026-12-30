@@ -1,4 +1,5 @@
 import sys
+from importlib.resources import files
 from pathlib import Path
 
 from klaudeus.core.files import file_has_changed, save_file_state
@@ -8,7 +9,7 @@ from klaudeus.core.hook.output import additional_context, block
 from klaudeus.core.json import JsonObject
 
 _TOPICS_FILENAME = "topics.md"
-_PROMPTS_DIRPATH = Path(__file__).resolve().parent / "prompts"
+_PROMPTS_DIRPATH = files(__package__) / "prompts"
 _TOPICS_FILE_INSTRUCTION_PROMPT = "topics_file_instruction.md"
 _TOPICS_FILE_NOT_UPDATED_PROMPT = "topics_file_not_updated.md"
 _TOPICS_FILEPATH_PLACEHOLDER = "{{ topics_filepath }}"
