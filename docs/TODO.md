@@ -8,7 +8,6 @@ status: transient
 
 Points relevés à la relecture du code, que le mandant a gardés pour plus tard :
 
-- `session_transcript_filepath` traverse `ensure_agent_dir_exists` et `ensure_session_dir_exists` pour la seule raison de dater la session : tout appelant doit savoir que la date vient du transcript. À discuter
 - `agent_transcript_filepath` de [HookEvent](../src/klaudeus/core/hook/event.py) n'a aucun appelant. À discuter
 - Le lanceur [run.py](../src/klaudeus/core/run.py) lit ses arguments par position et ignore le mot `--requires` : une commande sans ce mot marcherait quand même. À discuter
 

@@ -2,7 +2,7 @@ import sys
 from importlib.resources import files
 from pathlib import Path
 
-from klaudeus.core.files import file_has_changed, save_file_state
+from klaudeus.core.files import file_has_changed, file_state_exists, save_file_state
 from klaudeus.core.hook.event import HookEvent, HookEventName
 from klaudeus.core.hook.handler import dispatch_hook_event
 from klaudeus.core.hook.output import additional_context, block
@@ -27,15 +27,17 @@ def ensure_topics_file_was_updated(event: HookEvent, agent_dirpath: Path) -> Jso
     if not topics_filepath.exists():
         sys.stderr.write(
             f"klaudeus-topics: no topics file assigned to {event.agent_type}/{event.agent_id} before {event.name},"
-            " assigned now: plugin loaded during the session, or start hook not run\n"
+            " assigned now: plugin loaded during the session, start hook not run, or file deleted\n"
         )
         topics_filepath.touch()
         save_file_state(topics_filepath)
         return block(event, _prompt(_TOPICS_FILE_INSTRUCTION_PROMPT, topics_filepath))
-    if event.stop_hook_active or file_has_changed(topics_filepath):
-        save_file_state(topics_filepath)
-        return None
-    return block(event, _prompt(_TOPICS_FILE_NOT_UPDATED_PROMPT, topics_filepath))
+    if not file_state_exists(topics_filepath):
+        sys.stderr.write(f"klaudeus-topics: no saved state for {topics_filepath}, saved now\n")
+    elif not event.stop_hook_active and not file_has_changed(topics_filepath):
+        return block(event, _prompt(_TOPICS_FILE_NOT_UPDATED_PROMPT, topics_filepath))
+    save_file_state(topics_filepath)
+    return None
 
 
 def _topics_filepath(topics_dirpath: Path) -> Path:
@@ -55,7 +57,7 @@ def main() -> None:
             HookEventName.STOP: ensure_topics_file_was_updated,
             HookEventName.SUBAGENT_STOP: ensure_topics_file_was_updated,
         },
-        with_agent_dir=True,
+        needs_agent_dir=True,
     )
 
 

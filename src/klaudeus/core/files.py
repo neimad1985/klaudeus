@@ -25,6 +25,10 @@ def save_file_state(filepath: Path) -> None:
     _digest_filepath(filepath).write_text(_digest(filepath), encoding="utf-8")
 
 
+def file_state_exists(filepath: Path) -> bool:
+    return _digest_filepath(filepath).exists()
+
+
 def file_has_changed(filepath: Path) -> bool:
     return _digest_filepath(filepath).read_text(encoding="utf-8") != _digest(filepath)
 
